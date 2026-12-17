@@ -1,9 +1,10 @@
-# SQLiteCpp
+<h1 align="center"><img src="images/readme-hero.svg" width="100%" alt="SQLiteCpp · 用流式语法绑定参数，把查询结果直接读入 C++ 变量或结构体。"></h1>
 
-简体中文 | [English](README.en.md)
+<p align="center"><strong>用流式语法绑定参数，把查询结果直接读入 C++ 变量或结构体。</strong></p>
 
-最先进的现代 C++23 SQLite 封装库：流式参数绑定、强类型结果、结构化行映射、预编译语句缓存。
-纯头文件、自闭环、只认一个 SQLite 版本。
+[English](README.en.md)　·　[接口总览](#guide-api-overview)　·　[批量与事务](#guide-transactions)　·　[结构化读取](#guide-structured-rows)　·　[构建安装](#guide-install)
+
+纯头文件封装 · 结构化行映射 · 预编译语句缓存
 
 ```cpp
 #include <SQLiteCpp.h>
@@ -23,7 +24,7 @@ int main() {
 - **预编译语句缓存**：重复 SQL 只编译一次（`sqlite3_prepare_v3` + `SQLITE_PREPARE_PERSISTENT`），之后重置复用。容量由 `sqlite_config::statement_cache_size` 控制（默认 32，`0` 关闭缓存）。正在执行的语句绝不会被二次借出，同一条 SQL 嵌套使用依然正确。
 - **多线程安全共享**：缓存使用连接自身的 SQLite 互斥锁，一个 `sqlite::database` 可以按 SQLite 允许的方式（串行化模式）被多个线程共享。已在 ThreadSanitizer 下验证。
 - **可预期的绑定语义**：每次执行都从干净状态开始。没有绑定的参数一律读作 `NULL`，即使语句来自缓存；持有的语句可以反复重新绑定、重新执行。
-- **RAII 事务**：`sqlite::transaction` 离开作用域时若未 `commit()` 自动回滚，支持 `deferred` / `immediate` / `exclusive`；嵌套的 `sqlite::savepoint` 同理。
+- **RAII 事务**：`sqlite::transaction` 离开作用域时若未 `commit()` 自动回滚，支持 `deferred` / `immediate` / `exclusive`；嵌套的 `sqlite::savepoint` 同理。如果延迟外键检查导致提交失败且 SQLite 仍处于事务中，可以修复数据后重试，也可以让对象离开作用域自动回滚。
 - **批量执行**：`execute_many` 对区间中每个元组绑定一次，同一语句编译一次执行 N 次，与手写 C 循环持平。
 - **结构化结果**：通过成员指针把列映射到结构体，或读成 tuple 配合结构化绑定。
 - **无异常路径**：`try_execute` 为 `noexcept`，失败通过 `sqlite::execution_result`（影响行数、错误码、错误信息）按值返回。
@@ -34,6 +35,8 @@ int main() {
 - **SQL 函数**：标量、聚合、窗口函数，直接用普通 lambda 注册。
 - **全面 C++23**：`std::string_view`、`std::optional`、`std::variant`、`std::span`、`sqlite::bindable` concept、`[[nodiscard]]` 访问器，低于 C++23 直接 `#error`。
 - **内置 SQLite，零构建依赖**：`vendor/sqlite` 内置官方 SQLite 3.54.1 amalgamation（已对照 sqlite.org 校验 SHA3-256）。克隆、配置、构建即可，不需要包管理器、不需要下载工具链、不需要联网。
+
+<a id="guide-api-overview"></a>
 
 ## API 总览
 
@@ -50,6 +53,8 @@ int main() {
 | 字面量 | `"SELECT 1"_sql` |
 | 诊断 | `cache_used`、`schema_used` |
 
+<a id="guide-transactions"></a>
+
 ## 批量插入与事务
 
 ```cpp
@@ -59,6 +64,8 @@ sqlite::transaction tx(db, sqlite::transaction_behavior::immediate);
 db.execute_many("INSERT INTO item VALUES (?, ?)", rows);
 tx.commit();      // 不调用 commit()，离开作用域时自动回滚
 ```
+
+<a id="guide-structured-rows"></a>
 
 ## 结构化读取
 
@@ -168,6 +175,8 @@ db.on_update(nullptr);     // 移除钩子
 ## 环境要求
 
 头文件要求 C++23 与 SQLite 3.38 及以上。仓库在 `vendor/sqlite` 内置官方 SQLite 3.54.1 amalgamation，测试始终使用这一份。安装包同样附带这份 amalgamation，路径由 `SQLiteCpp_SQLITE_DIR` 给出。使用方若链接自己的 SQLite，版本必须不低于 3.38，更低的版本会在编译期给出明确报错。
+
+<a id="guide-install"></a>
 
 ## 构建与安装
 

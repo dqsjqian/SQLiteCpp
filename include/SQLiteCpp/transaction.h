@@ -64,8 +64,13 @@ namespace sqlite {
 
 		void end(const char *sql) {
 			if(!_active) throw std::logic_error("SQLiteCpp: transaction is no longer active");
+			try {
+				execute(sql);
+			} catch(...) {
+				_active = sqlite3_get_autocommit(_db.get()) == 0;
+				throw;
+			}
 			_active = false;
-			execute(sql);
 		}
 
 		void execute(const char *sql) {
@@ -119,19 +124,27 @@ namespace sqlite {
 		// RELEASE: keeps the changes and drops only this savepoint.
 		void commit() {
 			if(!_active) throw std::logic_error("sqlite::savepoint: no longer active");
-			_active = false;
-			execute("RELEASE ", _name);
+			finish(false);
 		}
 
 		// ROLLBACK TO + RELEASE: discards the changes made since the savepoint.
 		void rollback() {
 			if(!_active) throw std::logic_error("sqlite::savepoint: no longer active");
-			_active = false;
-			execute("ROLLBACK TO ", _name);
-			execute("RELEASE ", _name);
+			finish(true);
 		}
 
 	private:
+		void finish(bool discard) {
+			try {
+				if(discard) execute("ROLLBACK TO ", _name);
+				execute("RELEASE ", _name);
+			} catch(...) {
+				_active = sqlite3_get_autocommit(_db.get()) == 0;
+				throw;
+			}
+			_active = false;
+		}
+
 		void execute(const char *prefix, const std::string &suffix) {
 			std::string sql(prefix);
 			sql += suffix;

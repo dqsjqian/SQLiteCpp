@@ -1,10 +1,10 @@
-# SQLiteCpp
+<h1 align="center"><img src="images/readme-hero.svg" width="100%" alt="SQLiteCpp · Bind values. Read typed rows."></h1>
 
-[简体中文](README.md) | English
+<p align="center"><strong>Bind parameters with stream operators and read SQLite results into C++ values or structured rows.</strong></p>
 
-The most advanced modern C++23 wrapper for SQLite — stream-style parameter
-binding, typed results, structured row mapping and a prepared-statement cache.
-Header-only, self-contained, one SQLite version.
+[简体中文](README.md)　·　[API overview](#guide-api-overview)　·　[Transactions](#guide-transactions)　·　[Structured rows](#guide-structured-rows)　·　[Install](#guide-install)
+
+Header-only wrapper · Structured rows · Prepared statement cache
 
 ```cpp
 #include <SQLiteCpp.h>
@@ -34,7 +34,9 @@ int main() {
   held statement can be rebound and re-executed as often as you like.
 - **RAII transactions.** `sqlite::transaction` rolls back on scope exit unless
   `commit()` was called; pick `deferred`, `immediate` or `exclusive`. Nested
-  `sqlite::savepoint` works the same way.
+  `sqlite::savepoint` works the same way. If a deferred foreign key check
+  rejects a commit and SQLite keeps the transaction open, correct the data
+  and retry, or leave the scope to roll back.
 - **Bulk execution.** `execute_many` binds one tuple per range element and runs
   the same statement N times after a single compile — level with a
   hand-written C loop.
@@ -64,6 +66,8 @@ int main() {
   Clone, configure, build — no package manager, no downloaded toolchain, no
   network access required.
 
+<a id="guide-api-overview"></a>
+
 ## API overview
 
 | Area | Entry points |
@@ -79,6 +83,8 @@ int main() {
 | Literals | `"SELECT 1"_sql` |
 | Diagnostics | `cache_used`, `schema_used` |
 
+<a id="guide-transactions"></a>
+
 ## Bulk insert and transactions
 
 ```cpp
@@ -88,6 +94,8 @@ sqlite::transaction tx(db, sqlite::transaction_behavior::immediate);
 db.execute_many("INSERT INTO item VALUES (?, ?)", rows);
 tx.commit();      // without commit() the transaction rolls back on scope exit
 ```
+
+<a id="guide-structured-rows"></a>
 
 ## Structured rows
 
@@ -240,6 +248,8 @@ builds that copy. An installed package ships the same amalgamation;
 `SQLiteCpp_SQLITE_DIR` points at it. A consumer that links its own SQLite must
 use 3.38 or newer; older versions are rejected at compile time with a clear
 message.
+
+<a id="guide-install"></a>
 
 ## Build & Install
 

@@ -95,6 +95,43 @@ static void run_suite() {
     db << "SELECT COUNT(*) FROM batch" >> result;
     CHECK(result == 4);
 
+    {
+        sqlite::database foreign_keys(":memory:");
+        foreign_keys << "PRAGMA foreign_keys = ON";
+        foreign_keys << "CREATE TABLE parent (id INTEGER PRIMARY KEY)";
+        foreign_keys << "CREATE TABLE child (id INTEGER REFERENCES parent(id) DEFERRABLE INITIALLY DEFERRED)";
+        auto fail_commit = [&](auto& guard) {
+            foreign_keys << "INSERT INTO child VALUES (42)";
+            bool rejected = false;
+            try { guard.commit(); }
+            catch (const sqlite::sqlite_exception&) { rejected = true; }
+            CHECK(rejected);
+            CHECK(sqlite3_get_autocommit(foreign_keys.connection().get()) == 0);
+            CHECK(guard.active());
+        };
+        {
+            sqlite::transaction tx(foreign_keys);
+            fail_commit(tx);
+        }
+        CHECK(sqlite3_get_autocommit(foreign_keys.connection().get()) != 0);
+        {
+            sqlite::savepoint point(foreign_keys, "deferred_fk");
+            fail_commit(point);
+        }
+        CHECK(sqlite3_get_autocommit(foreign_keys.connection().get()) != 0);
+        foreign_keys << "SELECT COUNT(*) FROM child" >> result;
+        CHECK(result == 0);
+        {
+            sqlite::transaction tx(foreign_keys);
+            fail_commit(tx);
+            foreign_keys << "INSERT INTO parent VALUES (42)";
+            tx.commit();
+            CHECK(!tx.active());
+        }
+        foreign_keys << "SELECT COUNT(*) FROM child" >> result;
+        CHECK(result == 1);
+    }
+
     // try_execute: value-based error reporting without exceptions
     const auto ok = db.try_execute("SELECT ?", 7);
     CHECK(ok.has_value());
@@ -498,12 +535,16 @@ static void run_suite() {
 
         db.on_commit([]() -> int { throw std::runtime_error("commit"); });
         bool rolled_back = false;
-        try {
+        {
             sqlite::transaction tx(db);
             db.execute("INSERT INTO lifecycle VALUES (100, 'never')");
-            tx.commit();
-        } catch(const sqlite::sqlite_exception &) {
-            rolled_back = true;
+            try {
+                tx.commit();
+            } catch(const sqlite::sqlite_exception &) {
+                rolled_back = true;
+                CHECK(!tx.active());
+                CHECK(sqlite3_get_autocommit(db.connection().get()) != 0);
+            }
         }
         db.on_commit({});
         CHECK(rolled_back);
