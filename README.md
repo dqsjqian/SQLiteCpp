@@ -157,7 +157,7 @@ db.on_update(nullptr);     // 移除钩子
 
 ## 平台支持
 
-所有任务都以警告即错误构建（GCC/Clang 为 `-Wall -Wextra -Wpedantic -Werror`，MSVC 与 clang-cl 为 `/W4 /WX /permissive-`），运行在 GitHub 的 `-latest` 镜像上，编译器一律使用最新稳定版，不依赖镜像预装的旧版本：GCC 16 取自官方 `gcc:16` 镜像，LLVM/Clang 23.1.8 在 Linux 上取自 LLVM 官方 apt 源、在 Windows 上取自 LLVM 官方发布包。
+所有任务都以警告即错误构建（GCC/Clang 为 `-Wall -Wextra -Wpedantic -Werror`，MSVC 与 clang-cl 为 `/W4 /WX /permissive-`），运行在 GitHub 的 `-latest` 镜像上，编译器一律使用最新稳定版，不依赖镜像预装的旧版本：GCC 16 取自官方 `gcc:16` 镜像，LLVM/Clang 23 在 Linux 上取自 LLVM 官方 apt 源（23.1.8）、在 Windows 上取自 LLVM 官方发布包（23.1.7；23.1.8 没有发布 Windows x64 包）。
 
 | 平台 | Runner | 工具链 | 验证内容 |
 |---|---|---|---|

@@ -24,7 +24,8 @@ concurrency:
 env:
   GCC_VERSION: "16"
   LLVM_VERSION: "23"
-  LLVM_WINDOWS_RELEASE: "23.1.8"
+  # LLVM 23.1.8 published no Windows x64 package; 23.1.7 is the newest one.
+  LLVM_WINDOWS_RELEASE: "23.1.7"
   # Warnings are errors on every toolchain: -Wall -Wextra -Wpedantic -Werror for
   # GCC/Clang, /W4 /WX /permissive- for MSVC and clang-cl.
   STRICT: -DSQLITECPP_WARNINGS_AS_ERRORS=ON

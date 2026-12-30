@@ -221,8 +221,9 @@ Every job builds with warnings as errors
 (`-Wall -Wextra -Wpedantic -Werror`, `/W4 /WX /permissive-` for MSVC and
 clang-cl) and runs on GitHub's `-latest` runner images. Every compiler is the
 newest stable release rather than whatever the image happens to preinstall:
-GCC 16 from the official `gcc:16` image, LLVM/Clang 23.1.8 from the LLVM project's
-apt repository on Linux and its release package on Windows.
+GCC 16 from the official `gcc:16` image, LLVM/Clang 23 from the LLVM project's
+apt repository on Linux (23.1.8) and its release package on Windows (23.1.7;
+23.1.8 published no Windows x64 build).
 
 | Platform | Runner | Toolchain | Verified |
 |---|---|---|---|
