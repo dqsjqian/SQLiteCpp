@@ -157,11 +157,11 @@ db.on_update(nullptr);     // 移除钩子
 
 ## 平台支持
 
-所有任务都以警告即错误构建（GCC/Clang 为 `-Wall -Wextra -Wpedantic -Werror`，MSVC 与 clang-cl 为 `/W4 /WX /permissive-`），运行在 GitHub 的 `-latest` 镜像上，编译器一律使用最新稳定版，不依赖镜像预装的旧版本：GCC 16 取自官方 `gcc:16` 镜像，LLVM/Clang 23 在 Linux 上取自 LLVM 官方 apt 源、在 Windows 上取自 LLVM 官方发布包。
+所有任务都以警告即错误构建（GCC/Clang 为 `-Wall -Wextra -Wpedantic -Werror`，MSVC 与 clang-cl 为 `/W4 /WX /permissive-`），运行在 GitHub 的 `-latest` 镜像上，编译器一律使用最新稳定版，不依赖镜像预装的旧版本：GCC 16 取自官方 `gcc:16` 镜像，LLVM/Clang 23.1.8 在 Linux 上取自 LLVM 官方 apt 源、在 Windows 上取自 LLVM 官方发布包。
 
 | 平台 | Runner | 工具链 | 验证内容 |
 |---|---|---|---|
-| Linux x86-64 | `ubuntu-latest` | GCC 16；Clang 23（libstdc++ 与 libc++），Debug 与 Release | 构建、测试、安装 |
+| Linux x86-64 | `ubuntu-latest` | GCC 16；Clang 23（libstdc++ 与 libc++），Release | 构建、测试、安装 |
 | Linux ARM64 | `ubuntu-26.04-arm` | GCC 16，原生运行 | 构建、测试 |
 | macOS | `macos-latest` | AppleClang（镜像上最新的正式版 Xcode） | 构建、测试、安装 |
 | iOS | `macos-latest` | AppleClang（同上），模拟器 arm64 | 构建 |
@@ -170,6 +170,7 @@ db.on_update(nullptr);     // 移除钩子
 | Windows ARM64 | `windows-11-vs2026-arm` | MSVC（Visual Studio 2026），原生运行 | 构建、测试 |
 | Windows MinGW | `windows-latest` | MSYS2 UCRT64 GCC（随 MSYS2 更新，当前 16.2） | 构建、测试 |
 
+所有任务都构建 Release；检测类任务（ASan/UBSan、TSan、覆盖率、clang-tidy 与模糊测试）改用保留调试信息的 RelWithDebInfo。
 每次推送的质量门禁：AddressSanitizer + UndefinedBehaviorSanitizer（GCC 16）、ThreadSanitizer（Clang 23）、clang-tidy 23（缺陷类检查，发现即失败）、`include/` 的 lcov 覆盖率、针对 SQL 前端的 60 秒 libFuzzer、Doxygen API 文档、每个公开头文件单独编译。
 
 ## 环境要求

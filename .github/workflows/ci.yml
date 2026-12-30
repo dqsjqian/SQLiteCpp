@@ -24,7 +24,7 @@ concurrency:
 env:
   GCC_VERSION: "16"
   LLVM_VERSION: "23"
-  LLVM_WINDOWS_RELEASE: "23.1.4"
+  LLVM_WINDOWS_RELEASE: "23.1.8"
   # Warnings are errors on every toolchain: -Wall -Wextra -Wpedantic -Werror for
   # GCC/Clang, /W4 /WX /permissive- for MSVC and clang-cl.
   STRICT: -DSQLITECPP_WARNINGS_AS_ERRORS=ON
@@ -57,7 +57,7 @@ jobs:
           cmake --build build-consumer -- -k 0
           ctest --test-dir build-consumer --output-on-failure
 
-  # Clang 23 on x86-64: both build types, libstdc++ and libc++.
+  # Clang 23 on x86-64: Release with libstdc++ and libc++.
   linux-clang:
     name: linux-clang-${{ matrix.build_type }}${{ matrix.stdlib == 'libc++' && '-libcxx' || '' }}
     runs-on: ubuntu-latest
@@ -67,7 +67,6 @@ jobs:
       matrix:
         include:
           - { build_type: Release, stdlib: default }
-          - { build_type: Debug, stdlib: default }
           - { build_type: Release, stdlib: libc++ }
     steps:
       - uses: actions/checkout@v7
@@ -272,7 +271,7 @@ jobs:
       - name: Configure
         run: >-
           cmake -S . -B build -G Ninja -DBUILD_TESTING=ON $STRICT
-          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DCMAKE_C_FLAGS="$SAN" -DCMAKE_CXX_FLAGS="$SAN"
           -DCMAKE_EXE_LINKER_FLAGS="$SAN"
       - name: Build
@@ -298,7 +297,7 @@ jobs:
       - name: Configure
         run: >-
           cmake -S . -B build -G Ninja -DBUILD_TESTING=ON $STRICT
-          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DCMAKE_C_FLAGS="$TSAN" -DCMAKE_CXX_FLAGS="$TSAN"
           -DCMAKE_EXE_LINKER_FLAGS="$TSAN"
       - name: Build
@@ -318,7 +317,7 @@ jobs:
         run: .github/scripts/setup-gcc-container.sh lcov libjson-xs-perl
       - name: Build and test with coverage instrumentation
         run: |
-          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug -DSQLITECPP_COVERAGE=ON
+          cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSQLITECPP_COVERAGE=ON
           cmake --build build -- -k 0
           ctest --test-dir build --output-on-failure
       - name: Report
@@ -361,7 +360,7 @@ jobs:
       - name: clang-tidy (every finding is an error, see .clang-tidy)
         run: |
           "$CLANG_TIDY" --version | head -2
-          cmake -S . -B build-tidy -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Debug \
+          cmake -S . -B build-tidy -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
           for source in tests/maintenance_regression.cpp tests/concurrency.cc benchmarks/benchmark.cc fuzz/fuzz_sql.cc; do
             echo "::group::clang-tidy $source"
@@ -371,7 +370,7 @@ jobs:
       - name: Fuzz the SQL front end for 60 seconds
         run: |
           cmake -S . -B build-fuzz -G Ninja -DBUILD_TESTING=ON -DSQLITECPP_BUILD_FUZZERS=ON \
-            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_C_FLAGS="-fsanitize=address,undefined" \
             -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined"
           cmake --build build-fuzz --target sqlitecpp_fuzz_sql

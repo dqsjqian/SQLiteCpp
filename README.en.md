@@ -221,12 +221,12 @@ Every job builds with warnings as errors
 (`-Wall -Wextra -Wpedantic -Werror`, `/W4 /WX /permissive-` for MSVC and
 clang-cl) and runs on GitHub's `-latest` runner images. Every compiler is the
 newest stable release rather than whatever the image happens to preinstall:
-GCC 16 from the official `gcc:16` image, LLVM/Clang 23 from the LLVM project's
+GCC 16 from the official `gcc:16` image, LLVM/Clang 23.1.8 from the LLVM project's
 apt repository on Linux and its release package on Windows.
 
 | Platform | Runner | Toolchain | Verified |
 |---|---|---|---|
-| Linux x86-64 | `ubuntu-latest` | GCC 16; Clang 23 (libstdc++ and libc++), Debug and Release | build, tests, install |
+| Linux x86-64 | `ubuntu-latest` | GCC 16; Clang 23 (libstdc++ and libc++), Release | build, tests, install |
 | Linux ARM64 | `ubuntu-26.04-arm` | GCC 16, native | build, tests |
 | macOS | `macos-latest` | AppleClang (newest released Xcode on the image) | build, tests, install |
 | iOS | `macos-latest` | AppleClang (same), simulator arm64 | build |
@@ -235,6 +235,8 @@ apt repository on Linux and its release package on Windows.
 | Windows ARM64 | `windows-11-vs2026-arm` | MSVC (Visual Studio 2026), native | build, tests |
 | Windows MinGW | `windows-latest` | MSYS2 UCRT64 GCC (tracks MSYS2, currently 16.2) | build, tests |
 
+Every job builds Release; the checking jobs (ASan/UBSan, TSan, coverage, clang-tidy
+and fuzzing) use RelWithDebInfo so they keep debug information.
 Quality gates on every push: AddressSanitizer + UndefinedBehaviorSanitizer
 (GCC 16), ThreadSanitizer (Clang 23), clang-tidy 23 (defect checks, findings
 are errors), lcov coverage of `include/`, a 60-second libFuzzer run over the
